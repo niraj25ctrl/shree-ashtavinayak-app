@@ -1,212 +1,1380 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Shree Ashtavinayak Management</title>
-
-  <!-- Tailwind (keeping for quick styling) -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shree Ashtavinayak Management Software</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- === CSS STYLES === -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .view-section { display: none; }
+        .table-container { max-height: 60vh; overflow-y: auto; }
+        th, td { white-space: nowrap; padding: 8px 12px; }
+        /* Custom styles for the responsive attendance table header */
+        .attendance-table th { background-color: #111827; color: white; position: sticky; top: 0; z-index: 10; }
+        /* Custom styles for the fixed name column */
+        .fixed-col { position: sticky; left: 0; background-color: #ffffff; z-index: 20; box-shadow: 2px 0 2px rgba(0,0,0,0.05); }
+        .attendance-table tbody tr:hover .fixed-col { background-color: #f9fafb; }
+        .fixed-col, .attendance-table td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+        .fixed-col-footer { position: sticky; left: 0; background-color: #d1d5db; z-index: 20; box-shadow: 2px 0 2px rgba(0,0,0,0.05); }
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.6); }
+    </style>
 </head>
-<body class="bg-gray-50 min-h-screen text-gray-800 p-4">
+<body class="p-4 md:p-8">
 
-  <header class="max-w-6xl mx-auto mb-6">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Shree Ashtavinayak Glass & Profile</h1>
-      <span id="user-id-display" class="text-sm bg-white px-3 py-1 rounded shadow">DB: IndexedDB</span>
-    </div>
-    <p class="text-sm text-gray-600 mt-1">Attendance · Transactions · Projects</p>
-  </header>
-
-  <main class="max-w-6xl mx-auto">
-
-    <!-- HOME -->
-    <section id="home-view" class="view-section p-4 bg-white rounded shadow">
-      <h2 class="text-xl font-semibold mb-3">Dashboard</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-4 border rounded">
-          <h3 class="font-semibold">Attendance</h3>
-          <p class="text-sm text-gray-600 mb-2">Manage employee attendance & advances</p>
-          <button class="btn" onclick="showView('attendance-view')">Open</button>
+    <!-- Global App Header -->
+    <header class="mb-6 pb-4 border-b border-gray-300">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <h1 class="text-3xl font-extrabold text-gray-800">Shree Ashtavinayak Glass & Profile</h1>
+            <p id="user-id-display" class="text-sm text-gray-500 mt-2 md:mt-0 px-3 py-1 bg-gray-100 rounded-full shadow-inner">Management Software</p>
         </div>
-        <div class="p-4 border rounded">
-          <h3 class="font-semibold">Transactions</h3>
-          <p class="text-sm text-gray-600 mb-2">Record income / expenses</p>
-          <button class="btn" onclick="showView('transaction-view')">Open</button>
+        <p class="text-gray-600 mt-1">Simple and reliable management software for attendance, transactions, and project tracking.</p>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto">
+
+        <!-- Home View -->
+        <section id="home-view" class="view-section transition-opacity duration-300">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6">Welcome to Your Dashboard</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Navigation Card 1: Attendance Tracker -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-indigo-100">
+                    <h3 class="text-xl font-bold text-indigo-600 mb-3">Attendance Tracker</h3>
+                    <p class="text-gray-600 mb-4">Manage employee records, mark daily attendance, and track total working days and advances.</p>
+                    <button onclick="window.showView('attendance-view')" class="w-full bg-indigo-500 text-white py-2 px-4 rounded-lg hover:bg-indigo-600 transition-colors shadow-md">
+                        See Attendance System
+                    </button>
+                </div>
+
+                <!-- Navigation Card 2: Daily Transaction Log -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-green-100">
+                    <h3 class="text-xl font-bold text-green-600 mb-3">Daily Transaction Log</h3>
+                    <p class="text-gray-600 mb-4">Record daily income and expenses. View real-time daily and monthly summaries and charts.</p>
+                    <button onclick="window.showView('transaction-view')" class="w-full bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 transition-colors shadow-md">
+                        Daily Transaction Log
+                    </button>
+                </div>
+
+                <!-- Navigation Card 3: Projects Management -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-yellow-100">
+                    <h3 class="text-xl font-bold text-yellow-600 mb-3">Projects Management</h3>
+                    <p class="text-gray-600 mb-4">Track project values, costs, payments, and calculate net profit and margin percentage.</p>
+                    <button onclick="window.showView('project-view')" class="w-full bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600 transition-colors shadow-md">
+                        Projects
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer for Navigation -->
+            <footer class="mt-12 text-center text-gray-500 text-sm">
+                <p>&copy; 2025 Shree Ashtavinayak Management Software. Data saved locally in your browser.</p>
+            </footer>
+        </section>
+
+        <!-- Attendance View -->
+        <section id="attendance-view" class="view-section transition-opacity duration-300">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="window.showView('home-view')" class="flex items-center text-indigo-600 hover:text-indigo-800">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Home
+                </button>
+                <h2 class="text-3xl font-semibold text-gray-700">Employee Attendance</h2>
+            </div>
+
+            <!-- Employee Management -->
+            <div class="mb-6 p-4 bg-white rounded-xl shadow-md flex flex-wrap gap-4 items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="new-employee-name" placeholder="New Employee Name" class="border p-2 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                    <button onclick="window.addEmployee()" class="bg-indigo-500 text-white py-2 px-4 rounded-lg hover:bg-indigo-600 transition-colors shadow-md">
+                        <i class="fas fa-plus mr-1"></i> Add Employee
+                    </button>
+                </div>
+                <select id="remove-employee-select" class="border p-2 rounded-lg w-48 focus:ring-red-500 focus:border-red-500">
+                    <option value="" disabled selected>Select to Remove...</option>
+                </select>
+                <button onclick="window.removeEmployee()" class="bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition-colors shadow-md">
+                    <i class="fas fa-user-minus mr-1"></i> Remove Employee
+                </button>
+            </div>
+
+            <!-- Month Navigator -->
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <button onclick="window.changeMonth('attendance', -1)" class="bg-gray-200 text-gray-700 p-2 rounded-full hover:bg-gray-300 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span id="attendance-month-year" class="text-xl font-bold text-gray-800"></span>
+                <button onclick="window.changeMonth('attendance', 1)" class="bg-gray-200 text-gray-700 p-2 rounded-full hover:bg-gray-300 transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="table-container bg-white rounded-xl shadow-xl overflow-x-auto">
+                <table class="w-full border-collapse attendance-table">
+                    <thead>
+                        <tr id="attendance-header">
+                            <th class="fixed-col text-left py-3 px-4 w-48">Employee Name</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-body">
+                        <!-- Employee rows will be injected here -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-gray-100 font-bold border-t-2 border-gray-300">
+                            <td class="fixed-col-footer text-left py-3 px-4">TOTALS:</td>
+                            <!-- Total columns will be injected here -->
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Transaction View -->
+        <section id="transaction-view" class="view-section transition-opacity duration-300">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="window.showView('home-view')" class="flex items-center text-indigo-600 hover:text-indigo-800">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Home
+                </button>
+                <h2 class="text-3xl font-semibold text-gray-700">Daily Transaction Log</h2>
+            </div>
+
+            <!-- Transaction Month Navigator -->
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <button onclick="window.changeMonth('transaction', -1)" class="bg-gray-200 text-gray-700 p-2 rounded-full hover:bg-gray-300 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span id="transaction-month-year" class="text-xl font-bold text-gray-800"></span>
+                <button onclick="window.changeMonth('transaction', 1)" class="bg-gray-200 text-gray-700 p-2 rounded-full hover:bg-gray-300 transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Transaction Logging Form -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-xl h-fit">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-700">Record New Transaction</h3>
+                    <form id="transaction-form" onsubmit="event.preventDefault(); window.addTransaction()">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="transaction-date" class="block text-sm font-medium text-gray-700">Date</label>
+                                <input type="date" id="transaction-date" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                            <div>
+                                <label for="transaction-type" class="block text-sm font-medium text-gray-700">Type</label>
+                                <select id="transaction-type" onchange="window.updateCategoryOptions()" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                                    <option value="Income">Income</option>
+                                    <option value="Expense">Expense</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="transaction-category" class="block text-sm font-medium text-gray-700">Category</label>
+                                <select id="transaction-category" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                                    <!-- Options populated by JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label for="transaction-amount" class="block text-sm font-medium text-gray-700">Amount (₹)</label>
+                                <input type="number" id="transaction-amount" step="0.01" min="0" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                            <div>
+                                <label for="transaction-description" class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea id="transaction-description" rows="2" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full mt-6 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors shadow-md">
+                            Record Transaction
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Summaries and Chart -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Monthly Summary -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">Monthly Financial Summary</h3>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-green-50 rounded-lg">
+                                <p class="text-sm text-gray-500">Total Income</p>
+                                <p id="monthly-income" class="text-lg font-bold text-green-600">₹0.00</p>
+                            </div>
+                            <div class="p-3 bg-red-50 rounded-lg">
+                                <p class="text-sm text-gray-500">Total Expense</p>
+                                <p id="monthly-expense" class="text-lg font-bold text-red-600">₹0.00</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg">
+                                <p class="text-sm text-gray-500">Net Flow</p>
+                                <p id="monthly-netflow" class="text-lg font-bold text-blue-600">₹0.00</p>
+                            </div>
+                        </div>
+
+                        <!-- Monthly Comparison Chart -->
+                        <div class="mt-6">
+                            <h4 class="text-lg font-medium mb-3 text-gray-700">Income vs. Expense Comparison</h4>
+                            <div class="h-64">
+                                <canvas id="monthly-comparison-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions List -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">Transactions List</h3>
+                        <div class="table-container">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50 sticky top-0 z-10">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount (₹)</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transaction-list-body" class="bg-white divide-y divide-gray-200">
+                                    <tr><td colspan="5" class="text-center py-4 text-gray-500">No transactions recorded for this month.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects View -->
+        <section id="project-view" class="view-section transition-opacity duration-300">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="window.showView('home-view')" class="flex items-center text-indigo-600 hover:text-indigo-800">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Home
+                </button>
+                <h2 class="text-3xl font-semibold text-gray-700">Projects Management</h2>
+            </div>
+
+            <!-- Project Financial Dashboard (Projects View) -->
+            <div class="bg-white p-6 rounded-xl shadow-xl mb-6 border-l-4 border-yellow-500">
+                <h3 class="text-2xl font-bold mb-4 text-gray-800">Overall Project Financial Dashboard</h3>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+                    <div class="p-3 bg-yellow-50 rounded-lg">
+                        <p class="text-sm text-gray-500">Total Value</p>
+                        <p id="dashboard-total-value" class="text-lg font-bold text-gray-800">₹0.00</p>
+                    </div>
+                    <div class="p-3 bg-red-50 rounded-lg">
+                        <p class="text-sm text-gray-500">Total Costs</p>
+                        <p id="dashboard-total-costs" class="text-lg font-bold text-red-600">₹0.00</p>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <p class="text-sm text-gray-500">Net Profit</p>
+                        <p id="dashboard-net-profit" class="text-lg font-bold text-green-600">₹0.00</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-lg">
+                        <p class="text-sm text-gray-500">Overall Margin %</p>
+                        <p id="dashboard-overall-margin" class="text-lg font-bold text-blue-600">0.00%</p>
+                    </div>
+                    <div class="p-3 bg-gray-100 rounded-lg">
+                        <p class="text-sm text-gray-500">Projects Count</p>
+                        <p id="dashboard-project-count" class="text-lg font-bold text-gray-700">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add New Project Form -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-xl h-fit">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-700">Add New Project</h3>
+                    <form id="add-project-form" onsubmit="event.preventDefault(); window.addProject()">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="project-name" class="block text-sm font-medium text-gray-700">Project Name</label>
+                                <input type="text" id="project-name" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                            <div>
+                                <label for="project-value" class="block text-sm font-medium text-gray-700">Total Contract Value (₹)</label>
+                                <input type="number" id="project-value" step="0.01" min="0" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                            <div>
+                                <label for="project-status" class="block text-sm font-medium text-gray-700">Status</label>
+                                <select id="project-status" required class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Delayed">Delayed</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full mt-6 bg-yellow-600 text-white py-2 rounded-lg hover:bg-yellow-700 transition-colors shadow-md">
+                            <i class="fas fa-hammer mr-1"></i> Add Project
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Projects List -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-xl">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-700">All Projects</h3>
+                    <div id="projects-list" class="space-y-4">
+                        <p class="text-gray-500">No projects added yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Modal for Advance Entry (Attendance) -->
+        <div id="advance-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center hidden">
+            <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-sm">
+                <h3 class="text-xl font-bold mb-4">Record Monthly Advance</h3>
+                <p id="advance-modal-info" class="text-sm text-gray-500 mb-4"></p>
+                <label for="advance-amount" class="block text-sm font-medium text-gray-700">Advance Amount (₹)</label>
+                <input type="number" id="advance-amount" step="0.01" min="0" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2 mb-4">
+                <div class="flex justify-end space-x-3">
+                    <button onclick="window.hideModal('advance-modal')" class="bg-gray-300 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors">Cancel</button>
+                    <button onclick="window.saveAdvance()" class="bg-indigo-500 text-white py-2 px-4 rounded-lg hover:bg-indigo-600 transition-colors">Save Advance</button>
+                </div>
+            </div>
         </div>
-        <div class="p-4 border rounded">
-          <h3 class="font-semibold">Projects</h3>
-          <p class="text-sm text-gray-600 mb-2">Track projects & profit</p>
-          <button class="btn" onclick="showView('project-view')">Open</button>
+
+        <!-- Modal for Project Details and Editing -->
+        <div id="project-details-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center hidden p-4">
+            <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                <h3 id="project-modal-title" class="text-2xl font-bold mb-4 text-gray-800">Project Details</h3>
+                <p id="project-modal-id" class="text-sm text-gray-500 mb-4"></p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Financial Summary -->
+                    <div class="md:col-span-2 border-b pb-4 mb-4">
+                        <h4 class="text-lg font-semibold mb-2 text-gray-700">Profit & Margin</h4>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="p-3 bg-green-50 rounded-lg">
+                                <p class="text-sm text-gray-500">Net Profit</p>
+                                <p id="modal-net-profit" class="text-xl font-bold text-green-600">₹0.00</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg">
+                                <p class="text-sm text-gray-500">Margin %</p>
+                                <p id="modal-margin-percentage" class="text-xl font-bold text-blue-600">0.00%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Tracker -->
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700 flex justify-between items-center">
+                            Payments & Value
+                            <select id="modal-project-status" onchange="window.updateProjectStatusFromModal(this.value)" class="text-sm font-normal border p-1 rounded-lg">
+                                <option value="In Progress">In Progress</option>
+                                <option value="Delayed">Delayed</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </h4>
+
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between text-gray-700">
+                                <span class="font-medium">Total Value:</span>
+                                <span id="modal-total-value" class="font-bold">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700">
+                                <span class="font-medium">Payments Received:</span>
+                                <span id="modal-payments-received" class="font-bold text-green-600">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700 border-t pt-2">
+                                <span class="font-medium">Balance Due:</span>
+                                <span id="modal-balance-due" class="font-bold text-red-600">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <label for="new-payment-amount" class="block text-sm font-medium text-gray-700 mt-4">Record New Payment (₹)</label>
+                        <div class="flex space-x-2 mt-1">
+                            <input type="number" id="new-payment-amount" step="0.01" min="0" placeholder="Amount" class="block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            <button onclick="window.handleRecordPayment()" class="bg-indigo-500 text-white py-2 px-3 rounded-lg hover:bg-indigo-600 transition-colors text-sm">Record</button>
+                        </div>
+                    </div>
+
+                    <!-- Cost Tracker -->
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3 text-gray-700">Project Costs</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="cost-inventory" class="block text-sm font-medium text-gray-700">Inventory Cost (₹)</label>
+                                <input type="number" id="cost-inventory" step="0.01" min="0" onchange="window.updateProjectCost('costInventory', this.value)" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                            <div>
+                                <label for="cost-labour" class="block text-sm font-medium text-gray-700">Labour Cost (₹)</label>
+                                <input type="number" id="cost-labour" step="0.01" min="0" onchange="window.updateProjectCost('costLabour', this.value)" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                            <div>
+                                <label for="cost-misc" class="block text-sm font-medium text-gray-700">Miscellaneous Cost (₹)</label>
+                                <input type="number" id="cost-misc" step="0.01" min="0" onchange="window.updateProjectCost('costMisc', this.value)" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="md:col-span-2 flex justify-between pt-6 border-t mt-4">
+                        <button onclick="window.finalizeAndLogProfit()" class="bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors shadow-md disabled:bg-gray-400" id="log-profit-btn">
+                            <i class="fas fa-file-invoice-dollar mr-2"></i> Finalize & Log Net Profit as Income
+                        </button>
+                        <button onclick="window.hideModal('project-details-modal')" class="bg-gray-300 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors">Close</button>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ATTENDANCE -->
-    <section id="attendance-view" class="view-section p-4 bg-white rounded shadow mt-6">
-      <div class="flex items-center justify-between mb-4">
-        <button class="link" onclick="showView('home-view')"><i class="fas fa-arrow-left"></i> Back</button>
-        <h2 class="text-lg font-semibold">Employee Attendance</h2>
-        <div></div>
-      </div>
+    </main>
 
-      <div class="mb-4 flex gap-2 items-center">
-        <input id="new-employee-name" placeholder="New employee name" class="border p-2 rounded flex-1" />
-        <button class="btn" onclick="addEmployee()">Add</button>
-        <select id="remove-employee-select" class="border p-2 rounded">
-          <option value="">Select to remove...</option>
-        </select>
-        <button class="btn-red" onclick="removeEmployee()">Remove</button>
-      </div>
+    <!-- === JAVASCRIPT LOGIC (IndexedDB & Application) === -->
+    <script type="module">
+        // --- GLOBAL DATA CONSTANTS ---
 
-      <div class="mb-3 flex items-center justify-center gap-3">
-        <button class="p-2 border rounded" onclick="changeMonth('attendance', -1)"><i class="fas fa-chevron-left"></i></button>
-        <div id="attendance-month-year" class="font-medium"></div>
-        <button class="p-2 border rounded" onclick="changeMonth('attendance', 1)"><i class="fas fa-chevron-right"></i></button>
-      </div>
+        const DB_NAME = 'ManagementDB';
+        const DB_VERSION = 1;
+        const STORE_EMPLOYEES = 'employees';
+        const STORE_ATTENDANCE = 'attendance';
+        const STORE_TRANSACTIONS = 'transactions';
+        const STORE_PROJECTS = 'projects';
 
-      <div class="table-container overflow-auto bg-white rounded">
-        <table class="w-full border-collapse min-w-[800px]">
-          <thead id="attendance-header"></thead>
-          <tbody id="attendance-body"></tbody>
-          <tfoot>
-            <tr><td id="attendance-footer" colspan="1"></td></tr>
-          </tfoot>
-        </table>
-      </div>
-    </section>
+        const ATTENDANCE_VALUES = {
+            'N/A': 0,
+            'Half Day': 0.5,
+            'Full Day': 1,
+            'Overtime': 1.5,
+            'Double Attendance': 2.0
+        };
 
-    <!-- TRANSACTIONS -->
-    <section id="transaction-view" class="view-section p-4 bg-white rounded shadow mt-6">
-      <div class="flex items-center justify-between mb-4">
-        <button class="link" onclick="showView('home-view')"><i class="fas fa-arrow-left"></i> Back</button>
-        <h2 class="text-lg font-semibold">Daily Transaction Log</h2>
-        <div></div>
-      </div>
+        const INCOME_CATEGORIES = ['Project Income', 'Service Fee', 'Other Income', 'Net Profit (Projects)'];
+        const EXPENSE_CATEGORIES = ['Raw Material', 'Office Rent', 'Salaries', 'Utilities', 'Maintenance', 'Travel', 'Miscellaneous'];
 
-      <div class="grid md:grid-cols-3 gap-4">
-        <form id="transaction-form" class="p-3 border rounded md:col-span-1" onsubmit="event.preventDefault(); addTransaction();">
-          <label class="block text-sm">Date</label>
-          <input id="transaction-date" type="date" class="border p-2 rounded w-full mb-2" required>
-          <label class="block text-sm">Type</label>
-          <select id="transaction-type" onchange="updateCategoryOptions()" class="border p-2 rounded w-full mb-2">
-            <option>Income</option>
-            <option>Expense</option>
-          </select>
-          <label for="transaction-category" class="block text-sm font-medium text-gray-700">Category</label>
-    <input type="text" id="transaction-category" required 
-           placeholder="Enter category"
-           class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm p-2">
-          <label class="block text-sm">Amount</label>
-          <input id="transaction-amount" type="number" step="0.01" class="border p-2 rounded w-full mb-2" required>
-          <label class="block text-sm">Description</label>
-          <textarea id="transaction-description" class="border p-2 rounded w-full mb-2" rows="2"></textarea>
-          <button class="btn w-full" type="submit">Record</button>
-        </form>
+        let currentAttendanceMonth = new Date();
+        let currentTransactionMonth = new Date();
+        let currentActiveProjectId = null;
+        let monthlyChart = null;
+        window.employees = []; // Global storage for employee list
 
-        <div class="md:col-span-2 p-3 border rounded">
-          <div class="grid grid-cols-3 gap-2 text-center mb-4">
-            <div><div class="text-sm text-gray-500">Income</div><div id="monthly-income" class="font-bold">₹0.00</div></div>
-            <div><div class="text-sm text-gray-500">Expense</div><div id="monthly-expense" class="font-bold">₹0.00</div></div>
-            <div><div class="text-sm text-gray-500">Net</div><div id="monthly-netflow" class="font-bold">₹0.00</div></div>
-          </div>
+        // --- IndexedDB Manager (Local SQL Replacement) ---
 
-          <div class="h-48 mb-4">
-            <canvas id="monthly-comparison-chart"></canvas>
-          </div>
+        class DBManager {
+            constructor() {
+                this.db = null;
+            }
 
-          <div class="table-container overflow-auto">
-            <table class="w-full min-w-[600px]">
-              <thead class="bg-gray-100"><tr><th class="p-2 text-left">Date</th><th class="p-2">Type</th><th class="p-2">Category</th><th class="p-2 text-right">Amount</th><th class="p-2">Action</th></tr></thead>
-              <tbody id="transaction-list-body"><tr><td colspan="5" class="p-3 text-center text-gray-500">No transactions</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+            // Initializes the IndexedDB database and object stores
+            init() {
+                return new Promise((resolve, reject) => {
+                    if (this.db) {
+                        resolve(this.db);
+                        return;
+                    }
 
-    <!-- PROJECTS -->
-    <section id="project-view" class="view-section p-4 bg-white rounded shadow mt-6">
-      <div class="flex items-center justify-between mb-4">
-        <button class="link" onclick="showView('home-view')"><i class="fas fa-arrow-left"></i> Back</button>
-        <h2 class="text-lg font-semibold">Projects</h2>
-        <div></div>
-      </div>
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-      <div class="grid md:grid-cols-3 gap-4">
-        <form id="add-project-form" class="p-3 border rounded md:col-span-1" onsubmit="event.preventDefault(); addProject();">
-          <label class="block text-sm">Name</label>
-          <input id="project-name" class="border p-2 rounded w-full mb-2" required>
-          <label class="block text-sm">Value (₹)</label>
-          <input id="project-value" type="number" step="0.01" class="border p-2 rounded w-full mb-2" required>
-          <label class="block text-sm">Status</label>
-          <select id="project-status" class="border p-2 rounded w-full mb-2"><option>In Progress</option><option>Delayed</option><option>Completed</option></select>
-          <button class="btn w-full" type="submit">Add Project</button>
-        </form>
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
 
-        <div class="md:col-span-2 p-3 border rounded">
-          <div id="projects-list" class="space-y-3">
-            <p class="text-gray-500">No projects added yet.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+                        // Employees Store
+                        if (!db.objectStoreNames.contains(STORE_EMPLOYEES)) {
+                            db.createObjectStore(STORE_EMPLOYEES, { keyPath: 'id', autoIncrement: true });
+                        }
 
-  </main>
+                        // Attendance Store (keyPath is monthId)
+                        if (!db.objectStoreNames.contains(STORE_ATTENDANCE)) {
+                            db.createObjectStore(STORE_ATTENDANCE, { keyPath: 'monthId' });
+                        }
 
-  <!-- Small modals (advance + project details) -->
-  <div id="advance-modal" class="modal hidden fixed inset-0 items-center justify-center p-4">
-    <div class="bg-white p-4 rounded w-full max-w-sm shadow">
-      <h3 class="font-semibold mb-2">Record Advance</h3>
-      <p id="advance-modal-info" class="text-sm text-gray-600 mb-2"></p>
-      <input id="advance-amount" type="number" class="border p-2 rounded w-full mb-3">
-      <div class="flex justify-end gap-2">
-        <button class="btn" onclick="hideModal('advance-modal')">Cancel</button>
-        <button class="btn" onclick="saveAdvance()">Save</button>
-      </div>
-    </div>
-  </div>
+                        // Transactions Store (keyPath is ID, indexed by monthId)
+                        if (!db.objectStoreNames.contains(STORE_TRANSACTIONS)) {
+                            const store = db.createObjectStore(STORE_TRANSACTIONS, { keyPath: 'id', autoIncrement: true });
+                            store.createIndex('monthId', 'monthId', { unique: false });
+                        }
 
-  <div id="project-details-modal" class="modal hidden fixed inset-0 items-center justify-center p-4">
-    <div class="bg-white p-4 rounded w-full max-w-2xl shadow max-h-[80vh] overflow-auto">
-      <h3 id="project-modal-title" class="font-semibold mb-2">Project</h3>
-      <p id="project-modal-id" class="text-sm text-gray-600 mb-3"></p>
+                        // Projects Store
+                        if (!db.objectStoreNames.contains(STORE_PROJECTS)) {
+                            const store = db.createObjectStore(STORE_PROJECTS, { keyPath: 'id', autoIncrement: true });
+                            store.createIndex('projectId', 'projectId', { unique: true });
+                        }
+                    };
 
-      <div class="grid md:grid-cols-2 gap-3">
-        <div>
-          <div class="mb-2">Total Value: <span id="modal-total-value"></span></div>
-          <div class="mb-2">Payments: <span id="modal-payments-received"></span></div>
-          <div class="mb-2">Balance: <span id="modal-balance-due"></span></div>
-        </div>
-        <div>
-          <label>Inventory</label>
-          <input id="cost-inventory" type="number" class="border p-2 rounded w-full mb-2" onchange="updateProjectCost('costInventory', this.value)">
-          <label>Labour</label>
-          <input id="cost-labour" type="number" class="border p-2 rounded w-full mb-2" onchange="updateProjectCost('costLabour', this.value)">
-          <label>Misc</label>
-          <input id="cost-misc" type="number" class="border p-2 rounded w-full mb-2" onchange="updateProjectCost('costMisc', this.value)">
-        </div>
-      </div>
+                    request.onsuccess = (event) => {
+                        this.db = event.target.result;
+                        resolve(this.db);
+                    };
 
-      <div class="flex justify-between mt-3">
-        <div>
-          <input id="new-payment-amount" type="number" class="border p-2 rounded" placeholder="Amount">
-          <button class="btn ml-2" onclick="handleRecordPayment()">Record</button>
-        </div>
-        <div class="flex gap-2">
-          <button class="btn" onclick="hideModal('project-details-modal')">Close</button>
-          <button class="btn" id="log-profit-btn" onclick="finalizeAndLogProfit()">Finalize & Log Profit</button>
-        </div>
-      </div>
-    </div>
-  </div>
+                    request.onerror = (event) => {
+                        console.error("IndexedDB Error:", event.target.error);
+                        reject(event.target.error);
+                    };
+                });
+            }
 
+            // Generic transaction runner
+            async runTransaction(storeName, mode, callback) {
+                await this.init();
+                const tx = this.db.transaction(storeName, mode);
+                const store = tx.objectStore(storeName);
+                
+                return new Promise((resolve, reject) => {
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (event) => reject(event.target.error);
+                    
+                    try {
+                        callback(store, resolve, reject);
+                    } catch (e) {
+                        reject(e);
+                    }
+                });
+            }
+
+            // --- CRUD Operations ---
+
+            async getAll(storeName) {
+                let items = [];
+                await this.runTransaction(storeName, 'readonly', (store, resolve) => {
+                    const request = store.openCursor();
+                    request.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            items.push(cursor.value);
+                            cursor.continue();
+                        } else {
+                            resolve();
+                        }
+                    };
+                });
+                return items;
+            }
+
+            async get(storeName, key) {
+                return new Promise((resolve) => {
+                    this.runTransaction(storeName, 'readonly', (store) => {
+                        const request = store.get(key);
+                        request.onsuccess = (event) => resolve(event.target.result);
+                    });
+                });
+            }
+
+            async add(storeName, item) {
+                return new Promise((resolve) => {
+                    this.runTransaction(storeName, 'readwrite', (store) => {
+                        const request = store.add(item);
+                        request.onsuccess = (event) => resolve(event.target.result); // Returns the generated key/id
+                    });
+                });
+            }
+            
+            async put(storeName, item) {
+                return new Promise((resolve) => {
+                    this.runTransaction(storeName, 'readwrite', (store) => {
+                        const request = store.put(item);
+                        request.onsuccess = () => resolve();
+                    });
+                });
+            }
+
+            async delete(storeName, key) {
+                await this.runTransaction(storeName, 'readwrite', (store) => {
+                    store.delete(key);
+                });
+            }
+
+            async getByIndex(storeName, indexName, key) {
+                let items = [];
+                await this.runTransaction(storeName, 'readonly', (store, resolve) => {
+                    const index = store.index(indexName);
+                    const request = index.openCursor(IDBKeyRange.only(key));
+                    request.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            items.push(cursor.value);
+                            cursor.continue();
+                        } else {
+                            resolve();
+                        }
+                    };
+                });
+                return items;
+            }
+        }
+
+        const dbManager = new DBManager();
+
+        // --- UTILITIES ---
+
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR'
+            }).format(amount);
+        };
+
+        const formatDate = (date) => {
+            return date.toISOString().split('T')[0];
+        };
+
+        const getMonthId = (date) => {
+            return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+        };
+
+        // --- EVENT SYSTEM (Local Real-Time Listener Simulation) ---
+        // Simulates the real-time update of Firestore's onSnapshot
+
+        const triggerRender = (storeName, data = null) => {
+            if (storeName === STORE_EMPLOYEES) {
+                window.employees = data;
+                renderEmployeeOptions(data);
+                renderAttendanceView();
+            } else if (storeName === STORE_ATTENDANCE) {
+                renderAttendanceTable(data);
+            } else if (storeName === STORE_PROJECTS) {
+                renderProjectsList(data);
+                renderProjectDashboard(data);
+            } else if (storeName === STORE_TRANSACTIONS) {
+                renderTransactionList(data);
+            }
+        };
+
+        // --- UI UTILITIES (Attached to Window for HTML onclick) ---
+
+        window.showView = (viewId) => {
+            document.querySelectorAll('.view-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            const view = document.getElementById(viewId);
+            if (view) {
+                view.style.display = 'block';
+                // Trigger view-specific data refresh
+                if (viewId === 'attendance-view') window.renderAttendanceView();
+                if (viewId === 'transaction-view') window.renderTransactionView();
+                if (viewId === 'project-view') window.renderProjectView();
+            }
+        };
+
+        window.showModal = (modalId) => {
+            document.getElementById(modalId)?.classList.remove('hidden');
+        };
+
+        window.hideModal = (modalId) => {
+            document.getElementById(modalId)?.classList.add('hidden');
+        };
+
+        // --- INITIALIZATION ---
+
+        const initApp = async () => {
+            try {
+                await dbManager.init();
+                
+                // Load and render initial data
+                window.employees = await dbManager.getAll(STORE_EMPLOYEES);
+                triggerRender(STORE_EMPLOYEES, window.employees);
+                
+                // Render initial views
+                window.renderAttendanceView();
+                window.renderTransactionView();
+                window.renderProjectView();
+                
+                window.showView('home-view');
+
+            } catch (error) {
+                console.error("Application Initialization Failed:", error);
+                document.getElementById('user-id-display').textContent = 'Error: App Failed to Load DB';
+            }
+        };
+
+
+        // --- ATTENDANCE FUNCTIONS ---
+
+        const getDaysInMonth = (date) => {
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            return new Date(year, month + 1, 0).getDate();
+        };
+
+        window.changeMonth = (view, change) => {
+            if (view === 'attendance') {
+                currentAttendanceMonth.setMonth(currentAttendanceMonth.getMonth() + change);
+                window.renderAttendanceView();
+            } else if (view === 'transaction') {
+                currentTransactionMonth.setMonth(currentTransactionMonth.getMonth() + change);
+                window.renderTransactionView();
+            }
+        };
+
+        window.renderAttendanceView = async () => {
+            // Re-fetch employees and month data every time
+            const employees = await dbManager.getAll(STORE_EMPLOYEES);
+            window.employees = employees;
+            renderEmployeeOptions(employees);
+
+            const monthId = getMonthId(currentAttendanceMonth);
+            const attendanceDoc = await dbManager.get(STORE_ATTENDANCE, monthId);
+            const attendanceData = attendanceDoc?.data || {};
+
+            renderAttendanceTable(attendanceData);
+        };
+
+        const renderEmployeeOptions = (employees) => {
+            const select = document.getElementById('remove-employee-select');
+            select.innerHTML = '<option value="" disabled selected>Select to Remove...</option>';
+            employees.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.id;
+                option.textContent = emp.name;
+                select.appendChild(option);
+            });
+        };
+
+        const renderAttendanceTable = (attendanceData = {}) => {
+            if (!window.employees) return;
+
+            const tableHeader = document.getElementById('attendance-header');
+            const tableBody = document.getElementById('attendance-body');
+            const daysInMonth = getDaysInMonth(currentAttendanceMonth);
+
+            // Update Month Display
+            document.getElementById('attendance-month-year').textContent = new Intl.DateTimeFormat('en-IN', { year: 'numeric', month: 'long' }).format(currentAttendanceMonth);
+
+            // 1. Build Header
+            let headerHTML = `<th class="fixed-col text-left py-3 px-4 w-48">Employee Name</th>`;
+            for (let day = 1; day <= daysInMonth; day++) {
+                headerHTML += `<th class="text-center w-24">${day}</th>`;
+            }
+            headerHTML += `<th class="text-center w-32 bg-indigo-700">Total Days</th>`;
+            headerHTML += `<th class="text-center w-32 bg-red-700">Total Advance (₹)</th>`;
+            tableHeader.innerHTML = headerHTML;
+
+            // 2. Build Body and Calculate Totals
+            let bodyHTML = '';
+            let totalDaysAttendance = 0;
+            let totalMonthAdvance = 0;
+
+            window.employees.forEach(employee => {
+                let employeeTotalDays = 0;
+                let employeeTotalAdvance = 0;
+                let rowHTML = `<tr><td class="fixed-col font-medium">${employee.name}</td>`;
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateKey = String(day).padStart(2, '0');
+                    const dayData = attendanceData[employee.id]?.days?.[dateKey] || {};
+                    const attendanceValue = dayData.attendance || 0;
+
+                    // Attendance Cell
+                    rowHTML += `
+                        <td class="text-center">
+                            <select onchange="window.updateAttendance('${employee.id}', '${dateKey}', this.value)"
+                                class="bg-white border text-sm rounded-lg p-1 w-full max-w-[100px] text-center">
+                                ${Object.entries(ATTENDANCE_VALUES).map(([name, value]) =>
+                                    `<option value="${value}" ${value == attendanceValue ? 'selected' : ''}>${name} (${value})</option>`
+                                ).join('')}
+                            </select>
+                        </td>
+                    `;
+
+                    // Accumulate totals
+                    employeeTotalDays += parseFloat(attendanceValue);
+                    employeeTotalAdvance += parseFloat(dayData.advance || 0); // Advance is stored daily but shown as monthly total
+                }
+
+                // Total Advance column: Monthly advance is stored under day '01' but displayed as total
+                rowHTML += `
+                    <td onclick="window.showAdvanceModal('${employee.id}', '${employee.name}')"
+                        class="text-center text-sm font-semibold text-red-600 cursor-pointer hover:bg-red-50 transition-colors">
+                        <i class="fas fa-hand-holding-usd mr-1"></i> ${formatCurrency(employeeTotalAdvance)}
+                    </td>
+                `;
+
+                // Total Days Column
+                rowHTML += `<td class="text-center font-bold bg-indigo-50 text-indigo-700">${employeeTotalDays.toFixed(1)}</td>`;
+                rowHTML += `</tr>`;
+
+                bodyHTML += rowHTML;
+                totalDaysAttendance += employeeTotalDays;
+                totalMonthAdvance += employeeTotalAdvance;
+            });
+
+            tableBody.innerHTML = bodyHTML;
+
+            // 3. Update Footer Totals
+            const footerRow = document.querySelector('#attendance-view tfoot tr');
+            let footerHTML = `<td class="fixed-col-footer text-left py-3 px-4">TOTALS:</td>`;
+            for (let day = 1; day <= daysInMonth; day++) {
+                footerHTML += `<td></td>`; // Empty cells for daily columns
+            }
+            footerHTML += `<td class="text-center font-bold text-indigo-700">${totalDaysAttendance.toFixed(1)}</td>`;
+            footerHTML += `<td class="text-center font-bold text-red-700">${formatCurrency(totalMonthAdvance)}</td>`;
+            footerRow.innerHTML = footerHTML;
+        };
+
+
+        window.addEmployee = async () => {
+            const nameInput = document.getElementById('new-employee-name');
+            const name = nameInput.value.trim();
+            if (!name) return window.alert('Employee name cannot be empty.');
+
+            try {
+                await dbManager.add(STORE_EMPLOYEES, {
+                    name: name,
+                    createdAt: new Date().getTime()
+                });
+                nameInput.value = '';
+                await window.renderAttendanceView(); // Refresh list
+            } catch (e) {
+                console.error("Error adding employee: ", e);
+            }
+        };
+
+        window.removeEmployee = async () => {
+            const select = document.getElementById('remove-employee-select');
+            const employeeId = parseInt(select.value);
+            if (!employeeId) return;
+
+            if (!window.confirm(`Are you sure you want to remove this employee? This cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                await dbManager.delete(STORE_EMPLOYEES, employeeId);
+                select.value = '';
+                await window.renderAttendanceView(); // Refresh list
+            } catch (e) {
+                console.error("Error removing employee: ", e);
+            }
+        };
+
+        window.updateAttendance = async (employeeIdStr, dayKey, value) => {
+            const employeeId = parseInt(employeeIdStr);
+            const monthId = getMonthId(currentAttendanceMonth);
+            const numericValue = parseFloat(value);
+
+            try {
+                const doc = await dbManager.get(STORE_ATTENDANCE, monthId);
+                const attendanceDoc = doc || { monthId, data: {} };
+                
+                if (!attendanceDoc.data[employeeId]) {
+                    attendanceDoc.data[employeeId] = { days: {} };
+                }
+                
+                // Preserve existing advance amount if it exists
+                const existingAdvance = attendanceDoc.data[employeeId].days[dayKey]?.advance || 0;
+
+                attendanceDoc.data[employeeId].days[dayKey] = {
+                    attendance: numericValue,
+                    advance: existingAdvance
+                };
+                
+                await dbManager.put(STORE_ATTENDANCE, attendanceDoc);
+                renderAttendanceTable(attendanceDoc.data);
+            } catch (e) {
+                console.error("Error updating attendance:", e);
+            }
+        };
+
+        let activeAdvanceEmployeeId = null;
+        const ADVANCE_DAY_KEY = '01'; // Use day 01 to store the monthly advance
+
+        window.showAdvanceModal = async (employeeIdStr, employeeName) => {
+            activeAdvanceEmployeeId = parseInt(employeeIdStr);
+            const monthId = getMonthId(currentAttendanceMonth);
+            
+            document.getElementById('advance-modal-info').textContent = `Recording monthly advance for ${employeeName} for ${currentAttendanceMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`;
+
+            // Fetch current advance amount
+            const doc = await dbManager.get(STORE_ATTENDANCE, monthId);
+            const attendanceData = doc?.data || {};
+            const currentAdvance = attendanceData[activeAdvanceEmployeeId]?.days?.[ADVANCE_DAY_KEY]?.advance || 0;
+            
+            document.getElementById('advance-amount').value = currentAdvance;
+            window.showModal('advance-modal');
+        };
+
+        window.saveAdvance = async () => {
+            const amountInput = document.getElementById('advance-amount');
+            const advanceAmount = parseFloat(amountInput.value) || 0;
+
+            if (advanceAmount < 0) return window.alert('Advance amount must be positive.');
+
+            const monthId = getMonthId(currentAttendanceMonth);
+            
+            try {
+                const doc = await dbManager.get(STORE_ATTENDANCE, monthId);
+                const attendanceDoc = doc || { monthId, data: {} };
+                
+                if (!attendanceDoc.data[activeAdvanceEmployeeId]) {
+                    attendanceDoc.data[activeAdvanceEmployeeId] = { days: {} };
+                }
+                
+                // Ensure attendance field exists for the ADVANCE_DAY_KEY (default to N/A)
+                const existingAttendance = attendanceDoc.data[activeAdvanceEmployeeId].days[ADVANCE_DAY_KEY]?.attendance || 0;
+
+                attendanceDoc.data[activeAdvanceEmployeeId].days[ADVANCE_DAY_KEY] = {
+                    attendance: existingAttendance,
+                    advance: advanceAmount,
+                };
+                
+                await dbManager.put(STORE_ATTENDANCE, attendanceDoc);
+                renderAttendanceTable(attendanceDoc.data);
+
+                window.hideModal('advance-modal');
+                amountInput.value = '';
+            } catch (e) {
+                console.error("Error saving advance:", e);
+            }
+        };
+
+
+        // --- TRANSACTION LOG FUNCTIONS ---
+
+        window.renderTransactionView = async () => {
+            document.getElementById('transaction-month-year').textContent = new Intl.DateTimeFormat('en-IN', { year: 'numeric', month: 'long' }).format(currentTransactionMonth);
+            updateCategoryOptions();
+
+            const monthId = getMonthId(currentTransactionMonth);
+            const transactions = await dbManager.getByIndex(STORE_TRANSACTIONS, 'monthId', monthId);
+            triggerRender(STORE_TRANSACTIONS, transactions);
+        };
+
+        window.updateCategoryOptions = () => {
+            const type = document.getElementById('transaction-type').value;
+            const select = document.getElementById('transaction-category');
+            select.innerHTML = '';
+            const categories = type === 'Income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        };
+
+        window.addTransaction = async () => {
+            const date = document.getElementById('transaction-date').value;
+            const type = document.getElementById('transaction-type').value;
+            const category = document.getElementById('transaction-category').value;
+            const amount = parseFloat(document.getElementById('transaction-amount').value);
+            const description = document.getElementById('transaction-description').value;
+
+            if (!date || !type || !category || amount <= 0) return window.alert('Please fill all required fields correctly.');
+
+            const transactionDate = new Date(date + 'T00:00:00'); // Ensure date without time zone issues
+            const monthId = getMonthId(transactionDate);
+
+            try {
+                await dbManager.add(STORE_TRANSACTIONS, {
+                    monthId: monthId,
+                    date: date,
+                    type: type,
+                    category: category,
+                    amount: amount,
+                    description: description || '',
+                    timestamp: new Date().getTime()
+                });
+
+                // Reset form
+                document.getElementById('transaction-form').reset();
+                document.getElementById('transaction-date').value = formatDate(new Date()); // Set back to today
+                updateCategoryOptions();
+                
+                // Re-render list if the transaction is for the currently viewed month
+                if (monthId === getMonthId(currentTransactionMonth)) {
+                    await window.renderTransactionView();
+                }
+
+            } catch (e) {
+                console.error("Error adding transaction: ", e);
+            }
+        };
+
+        const renderTransactionList = (transactions) => {
+            const tbody = document.getElementById('transaction-list-body');
+            tbody.innerHTML = '';
+
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            // Group transactions by date and sort by date descending
+            const grouped = transactions.reduce((acc, t) => {
+                const date = t.date;
+                if (!acc[date]) acc[date] = [];
+                acc[date].push(t);
+                return acc;
+            }, {});
+
+            // Sort dates descending for the list
+            const sortedDates = Object.keys(grouped).sort().reverse();
+
+            sortedDates.forEach(date => {
+                // Sort by timestamp within the day (descending)
+                const dailyTransactions = grouped[date].sort((a, b) => b.timestamp - a.timestamp); 
+
+                // Date Group Header
+                const dateRow = document.createElement('tr');
+                dateRow.classList.add('bg-gray-100', 'font-semibold', 'border-t');
+                dateRow.innerHTML = `<td colspan="5" class="px-6 py-2 text-left text-gray-700">${date}</td>`;
+                tbody.appendChild(dateRow);
+
+                dailyTransactions.forEach(t => {
+                    const isIncome = t.type === 'Income';
+                    if (isIncome) {
+                        totalIncome += t.amount;
+                    } else {
+                        totalExpense += t.amount;
+                    }
+
+                    const row = document.createElement('tr');
+                    row.classList.add(isIncome ? 'text-green-700' : 'text-red-700');
+                    row.innerHTML = `
+                        <td class="px-6 py-2 whitespace-nowrap text-sm">${t.date.split('-').reverse().join('/')}</td>
+                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">${t.type}</td>
+                        <td class="px-6 py-2 whitespace-nowrap text-sm">${t.category}</td>
+                        <td class="px-6 py-2 whitespace-nowrap text-sm text-right font-medium">${formatCurrency(t.amount)}</td>
+                        <td class="px-6 py-2 whitespace-nowrap text-right">
+                            <button onclick="window.deleteTransaction('${t.id}')" class="text-red-500 hover:text-red-700 text-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            });
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">No transactions recorded for this month.</td></tr>';
+            }
+
+            // Update monthly summary
+            const netFlow = totalIncome - totalExpense;
+            document.getElementById('monthly-income').textContent = formatCurrency(totalIncome);
+            document.getElementById('monthly-expense').textContent = formatCurrency(totalExpense);
+            document.getElementById('monthly-netflow').textContent = formatCurrency(netFlow);
+            document.getElementById('monthly-netflow').classList.toggle('text-red-600', netFlow < 0);
+            document.getElementById('monthly-netflow').classList.toggle('text-blue-600', netFlow >= 0);
+
+            // Update chart
+            renderMonthlyChart(totalIncome, totalExpense);
+        };
+
+        window.deleteTransaction = async (transactionIdStr) => {
+            const transactionId = parseInt(transactionIdStr);
+            if (!window.confirm("Are you sure you want to delete this transaction?")) return;
+            try {
+                await dbManager.delete(STORE_TRANSACTIONS, transactionId);
+                await window.renderTransactionView(); // Refresh list
+            } catch (e) {
+                console.error("Error deleting transaction: ", e);
+            }
+        };
+
+        const renderMonthlyChart = (income, expense) => {
+            if (monthlyChart) {
+                monthlyChart.destroy();
+            }
+
+            const ctx = document.getElementById('monthly-comparison-chart').getContext('2d');
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Income', 'Expense'],
+                    datasets: [{
+                        label: 'Amount (₹)',
+                        data: [income, expense],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.7)', 
+                            'rgba(239, 68, 68, 0.7)'   
+                        ],
+                        borderColor: [
+                            'rgb(16, 185, 129)',
+                            'rgb(239, 68, 68)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount (₹)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        };
+
+        // --- PROJECTS FUNCTIONS ---
+
+        window.renderProjectView = async () => {
+            const projects = await dbManager.getAll(STORE_PROJECTS);
+            triggerRender(STORE_PROJECTS, projects);
+        };
+
+        const getStatusColor = (status) => {
+            switch (status) {
+                case 'Completed': return 'bg-green-100 text-green-700 border-green-300';
+                case 'Delayed': return 'bg-red-100 text-red-700 border-red-300';
+                case 'In Progress':
+                default: return 'bg-yellow-100 text-yellow-700 border-yellow-300';
+            }
+        };
+
+        const generateProjectId = () => {
+            return 'PROJ-' + Math.floor(100000 + Math.random() * 900000);
+        };
+
+        window.addProject = async () => {
+            const name = document.getElementById('project-name').value.trim();
+            const value = parseFloat(document.getElementById('project-value').value) || 0;
+            const status = document.getElementById('project-status').value;
+
+            if (!name || value <= 0) return window.alert('Please enter a valid Project Name and Value.');
+
+            const newProject = {
+                projectId: generateProjectId(),
+                name: name,
+                totalValue: value,
+                status: status,
+                paymentsReceived: 0,
+                costInventory: 0,
+                costLabour: 0,
+                costMisc: 0,
+                profitLogged: false,
+                createdAt: new Date().getTime(),
+            };
+
+            try {
+                await dbManager.add(STORE_PROJECTS, newProject);
+                document.getElementById('add-project-form').reset();
+                await window.renderProjectView();
+            } catch (e) {
+                console.error("Error adding project: ", e);
+                window.alert("Error adding project. Check console for details.");
+            }
+        };
+
+        const calculateProfitAndMargin = (project) => {
+            const totalCosts = (project.costInventory || 0) + (project.costLabour || 0) + (project.costMisc || 0);
+            const netProfit = (project.totalValue || 0) - totalCosts;
+            const marginPercentage = (project.totalValue || 0) > 0 ? (netProfit / (project.totalValue || 1)) * 100 : 0;
+            return { totalCosts, netProfit, marginPercentage };
+        };
+
+        const renderProjectDashboard = (projects) => {
+            let totalValue = 0;
+            let totalCosts = 0;
+
+            projects.forEach(p => {
+                totalValue += p.totalValue || 0;
+                totalCosts += (p.costInventory || 0) + (p.costLabour || 0) + (p.costMisc || 0);
+            });
+
+            const netProfit = totalValue - totalCosts;
+            const overallMargin = totalValue > 0 ? (netProfit / totalValue) * 100 : 0;
+
+            document.getElementById('dashboard-total-value').textContent = formatCurrency(totalValue);
+            document.getElementById('dashboard-total-costs').textContent = formatCurrency(totalCosts);
+            document.getElementById('dashboard-net-profit').textContent = formatCurrency(netProfit);
+            document.getElementById('dashboard-overall-margin').textContent = `${overallMargin.toFixed(2)}%`;
+            document.getElementById('dashboard-project-count').textContent = projects.length;
+        };
+
+        const renderProjectsList = (projects) => {
+            const listContainer = document.getElementById('projects-list');
+            listContainer.innerHTML = '';
+
+            if (projects.length === 0) {
+                listContainer.innerHTML = '<p class="text-gray-500">No projects added yet.</p>';
+                return;
+            }
+
+            projects.forEach(project => {
+                const { netProfit, marginPercentage } = calculateProfitAndMargin(project);
+                const statusColor = getStatusColor(project.status);
+                const profitColor = netProfit >= 0 ? 'text-green-600' : 'text-red-600';
+                const marginColor = marginPercentage >= 0 ? 'text-blue-600' : 'text-red-600';
+                const isLogged = project.profitLogged;
+
+                const projectCard = document.createElement('div');
+                projectCard.className = `p-4 bg-white rounded-lg shadow-md border-l-4 cursor-pointer hover:shadow-lg transition-shadow border-yellow-500 relative`;
+                projectCard.onclick = () => window.showProjectDetails(project);
+                projectCard.innerHTML = `
+                    ${isLogged ? '<span class="absolute top-2 right-2 text-xs font-bold text-gray-500 bg-gray-200 px-2 py-0.5 rounded-full">LOGGED</span>' : ''}
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="text-lg font-bold text-gray-800 truncate">${project.name}</h4>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full ${statusColor}">${project.status}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-sm">
+                        <p class="text-gray-600">ID: <span class="font-medium">${project.projectId}</span></p>
+                        <p class="text-gray-600">Value: <span class="font-medium">${formatCurrency(project.totalValue)}</span></p>
+                        <p class="text-gray-600">Profit: <span class="font-bold ${profitColor}">${formatCurrency(netProfit)}</span></p>
+                    </div>
+                    <p class="text-sm mt-2 text-right">Margin: <span class="font-bold ${marginColor}">${marginPercentage.toFixed(2)}%</span></p>
+                `;
+                listContainer.appendChild(projectCard);
+            });
+        };
+
+        window.showProjectDetails = (project) => {
+            currentActiveProjectId = project.id;
+            const { netProfit, marginPercentage } = calculateProfitAndMargin(project);
+            const balanceDue = (project.totalValue || 0) - (project.paymentsReceived || 0);
+
+            document.getElementById('project-modal-title').textContent = project.name;
+            document.getElementById('project-modal-id').textContent = `Project ID: ${project.projectId} | Contract Value: ${formatCurrency(project.totalValue)}`;
+
+            // Summary
+            document.getElementById('modal-net-profit').textContent = formatCurrency(netProfit);
+            document.getElementById('modal-net-profit').classList.toggle('text-red-600', netProfit < 0);
+            document.getElementById('modal-net-profit').classList.toggle('text-green-600', netProfit >= 0);
+            document.getElementById('modal-margin-percentage').textContent = `${marginPercentage.toFixed(2)}%`;
+            document.getElementById('modal-margin-percentage').classList.toggle('text-red-600', marginPercentage < 0);
+            document.getElementById('modal-margin-percentage').classList.toggle('text-blue-600', marginPercentage >= 0);
+
+            // Payments & Value
+            document.getElementById('modal-total-value').textContent = formatCurrency(project.totalValue);
+            document.getElementById('modal-payments-received').textContent = formatCurrency(project.paymentsReceived);
+            document.getElementById('modal-balance-due').textContent = formatCurrency(balanceDue);
+            document.getElementById('modal-balance-due').classList.toggle('text-red-600', balanceDue > 0);
+            document.getElementById('modal-balance-due').classList.toggle('text-green-600', balanceDue <= 0);
+
+            // Costs
+            document.getElementById('cost-inventory').value = (project.costInventory || 0).toFixed(2);
+            document.getElementById('cost-labour').value = (project.costLabour || 0).toFixed(2);
+            document.getElementById('cost-misc').value = (project.costMisc || 0).toFixed(2);
+            document.getElementById('new-payment-amount').value = '';
+
+            // Status
+            document.getElementById('modal-project-status').value = project.status;
+
+            // Log Profit Button state
+            const logBtn = document.getElementById('log-profit-btn');
+            logBtn.disabled = netProfit <= 0 || project.profitLogged;
+            logBtn.textContent = project.profitLogged ? 'Profit Already Logged' : 'Finalize & Log Net Profit as Income';
+
+
+            window.showModal('project-details-modal');
+        };
+
+        window.updateProjectStatusFromModal = async (newStatus) => {
+            if (!currentActiveProjectId) return;
+            try {
+                const project = await dbManager.get(STORE_PROJECTS, currentActiveProjectId);
+                if (!project) return;
+                
+                project.status = newStatus;
+                await dbManager.put(STORE_PROJECTS, project);
+                await window.renderProjectView();
+                window.showProjectDetails(project); // Re-open modal with updated data
+            } catch (e) {
+                console.error("Error updating project status:", e);
+            }
+        };
+
+        window.updateProjectCost = async (costField, value) => {
+            if (!currentActiveProjectId) return;
+            const numericValue = parseFloat(value) || 0;
+            if (numericValue < 0) return window.alert('Cost must be positive.');
+
+            try {
+                const project = await dbManager.get(STORE_PROJECTS, currentActiveProjectId);
+                if (!project) return;
+                
+                project[costField] = numericValue;
+                await dbManager.put(STORE_PROJECTS, project);
+                await window.renderProjectView();
+                window.showProjectDetails(project); // Re-open modal with updated data
+            } catch (e) {
+                console.error(`Error updating ${costField}:`, e);
+            }
+        };
+
+        window.handleRecordPayment = async () => {
+            if (!currentActiveProjectId) return;
+            const amountInput = document.getElementById('new-payment-amount');
+            const newPayment = parseFloat(amountInput.value) || 0;
+
+            if (newPayment <= 0) return window.alert('Payment amount must be positive.');
+
+            try {
+                const project = await dbManager.get(STORE_PROJECTS, currentActiveProjectId);
+                if (!project) return;
+                
+                project.paymentsReceived = (project.paymentsReceived || 0) + newPayment;
+                await dbManager.put(STORE_PROJECTS, project);
+
+                amountInput.value = '';
+                await window.renderProjectView();
+                window.showProjectDetails(project); // Re-open modal with updated data
+            } catch (e) {
+                console.error("Error recording payment: ", e);
+            }
+        };
+
+        window.finalizeAndLogProfit = async () => {
+            if (!currentActiveProjectId) return;
+            
+            const project = await dbManager.get(STORE_PROJECTS, currentActiveProjectId);
+            if (!project) return;
+
+            const { netProfit } = calculateProfitAndMargin(project);
+
+            if (netProfit <= 0) {
+                window.alert("Cannot log profit as income because the net profit is zero or negative.");
+                return;
+            }
+            if (project.profitLogged) {
+                window.alert("This project's profit has already been logged as income.");
+                return;
+            }
+
+            // 1. Log as Transaction
+            const todayDate = formatDate(new Date());
+            const monthId = getMonthId(new Date());
+
+            try {
+                await dbManager.add(STORE_TRANSACTIONS, {
+                    monthId: monthId,
+                    date: todayDate,
+                    type: 'Income',
+                    category: 'Net Profit (Projects)',
+                    amount: netProfit,
+                    description: `Net Profit from Project: ${project.name} (${project.projectId})`,
+                    timestamp: new Date().getTime()
+                });
+
+                // 2. Mark project as completed and logged
+                project.status = 'Completed';
+                project.profitLogged = true;
+                await dbManager.put(STORE_PROJECTS, project);
+
+                window.hideModal('project-details-modal');
+                window.alert(`Net Profit of ${formatCurrency(netProfit)} logged as Income! Project status updated to Completed.`);
+                
+                await window.renderProjectView();
+                await window.renderTransactionView();
+
+            } catch (e) {
+                console.error("Error finalizing and logging profit:", e);
+                window.alert("An error occurred during finalization. Check console.");
+            }
+        };
+
+        // --- RUN ON DOM LOAD ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set default date for transaction form
+            document.getElementById('transaction-date').value = formatDate(new Date());
+            initApp();
+        });
+
+    </script>
 </body>
 </html>
